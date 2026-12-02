@@ -205,3 +205,8 @@ body {
 ::-webkit-scrollbar-thumb:hover {
     background: #2a2a2a;
 }
+
+.certificate-sheet {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+}
