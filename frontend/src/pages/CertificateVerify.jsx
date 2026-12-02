@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { useParams, useNavigate, Link } from "react-router-dom";
+import { useParams, useNavigate, useSearchParams, Link } from "react-router-dom";
 import {
     ShieldCheck,
     ShieldAlert,
@@ -24,7 +24,9 @@ import CertificatePreview, { buildVerifyUrl, generateQrDataUrl } from "@/compone
 import { apiFetch } from "@/lib/api";
 
 export default function CertificateVerify() {
-    const { certId } = useParams();
+    const { certId: routeCertId } = useParams();
+    const [searchParams] = useSearchParams();
+    const certId = routeCertId || searchParams.get("id") || "";
     const navigate = useNavigate();
 
     const [lookupInput, setLookupInput] = useState(certId || "");
