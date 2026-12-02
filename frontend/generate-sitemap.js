@@ -22,7 +22,8 @@ const STATIC_ROUTES = [
     "twilio-alternatives",
     "blog-admin",
     "admin",
-    "blog"
+    "blog",
+    "verify"
 ];
 
 const SERVICES = [
