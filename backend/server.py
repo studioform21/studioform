@@ -1033,6 +1033,212 @@ async def get_marketing_campaign_logs(password: str):
         raise HTTPException(status_code=500, detail=f"Database error: {str(e)}")
 
 
+# ===== Intern Certificate Models & Endpoints =====
+class CertificateCreate(BaseModel):
+    cert_id: Optional[str] = None
+    intern_name: str
+    intern_email: Optional[str] = None
+    position: str
+    department: Optional[str] = "Engineering"
+    start_date: str
+    end_date: str
+    duration: str
+    issued_date: Optional[str] = None
+    signatory_name: Optional[str] = "Pranjal Rai"
+    signatory_title: Optional[str] = "CEO & Co-founder, Studio Form"
+    skills: List[str] = []
+    remarks: Optional[str] = None
+    status: str = "verified"
+    password: Optional[str] = "admin@1234"
+
+
+class CertificateUpdate(BaseModel):
+    intern_name: Optional[str] = None
+    intern_email: Optional[str] = None
+    position: Optional[str] = None
+    department: Optional[str] = None
+    start_date: Optional[str] = None
+    end_date: Optional[str] = None
+    duration: Optional[str] = None
+    issued_date: Optional[str] = None
+    signatory_name: Optional[str] = None
+    signatory_title: Optional[str] = None
+    skills: Optional[List[str]] = None
+    remarks: Optional[str] = None
+    status: Optional[str] = None
+    password: Optional[str] = "admin@1234"
+
+
+def _verify_admin_password(password: Optional[str]):
+    auth_pass = os.getenv("ADMIN_PASSWORD", "admin@1234")
+    if password != auth_pass:
+        raise HTTPException(status_code=401, detail="Invalid admin password")
+
+
+def _normalize_cert_id(raw_id: str) -> str:
+    cleaned = re.sub(r"[^A-Za-z0-9_-]", "", raw_id.strip()).upper()
+    if not cleaned:
+        raise HTTPException(status_code=400, detail="Certificate ID must contain letters or numbers")
+    return cleaned
+
+
+def _public_certificate_payload(doc: dict) -> dict:
+    return {
+        "cert_id": doc.get("cert_id"),
+        "intern_name": doc.get("intern_name"),
+        "position": doc.get("position"),
+        "department": doc.get("department") or "Engineering",
+        "start_date": doc.get("start_date"),
+        "end_date": doc.get("end_date"),
+        "duration": doc.get("duration"),
+        "issued_date": doc.get("issued_date"),
+        "signatory_name": doc.get("signatory_name") or "Pranjal Rai",
+        "signatory_title": doc.get("signatory_title") or "CEO & Co-founder, Studio Form",
+        "skills": doc.get("skills") or [],
+        "remarks": doc.get("remarks"),
+        "status": doc.get("status", "verified"),
+        "created_at": doc.get("created_at"),
+        "updated_at": doc.get("updated_at"),
+    }
+
+
+async def _generate_next_cert_id() -> str:
+    year = datetime.now(timezone.utc).year
+    prefix = f"SF-INT-{year}-"
+    next_num = 1
+    if db is not None:
+        cursor = db.certificates.find({"cert_id": {"$regex": f"^{prefix}\\d+$"}})
+        docs = await cursor.to_list(length=2000)
+        nums = []
+        for d in docs:
+            tail = d.get("cert_id", "").replace(prefix, "")
+            if tail.isdigit():
+                nums.append(int(tail))
+        if nums:
+            next_num = max(nums) + 1
+    return f"{prefix}{next_num:03d}"
+
+
+@api_router.get("/certificates")
+async def list_certificates(password: str):
+    _verify_admin_password(password)
+    if db is None:
+        raise HTTPException(status_code=503, detail="Database unavailable")
+    cursor = db.certificates.find({}).sort("created_at", -1)
+    docs = await cursor.to_list(length=1000)
+    items = []
+    for d in docs:
+        d.pop("_id", None)
+        items.append(d)
+    return {"count": len(items), "items": items}
+
+
+@api_router.get("/certificates/next-id")
+async def get_next_certificate_id(password: str):
+    _verify_admin_password(password)
+    next_id = await _generate_next_cert_id()
+    return {"next_id": next_id}
+
+
+@api_router.get("/certificates/{cert_id}")
+async def verify_certificate(cert_id: str):
+    if db is None:
+        raise HTTPException(status_code=503, detail="Database unavailable")
+    lookup = cert_id.strip()
+    if not lookup:
+        raise HTTPException(status_code=400, detail="Certificate ID is required")
+
+    doc = await db.certificates.find_one({"cert_id": lookup.upper()})
+    if not doc:
+        doc = await db.certificates.find_one({"cert_id": {"$regex": f"^{re.escape(lookup)}$", "$options": "i"}})
+    if not doc:
+        raise HTTPException(status_code=404, detail="Certificate not found")
+
+    return _public_certificate_payload(doc)
+
+
+@api_router.post("/certificates")
+async def create_certificate(payload: CertificateCreate):
+    _verify_admin_password(payload.password)
+    if db is None:
+        raise HTTPException(status_code=503, detail="Database unavailable")
+
+    if not payload.intern_name.strip() or not payload.position.strip():
+        raise HTTPException(status_code=400, detail="Intern name and position are required")
+
+    cert_id = _normalize_cert_id(payload.cert_id) if payload.cert_id and payload.cert_id.strip() else await _generate_next_cert_id()
+    now_iso = datetime.now(timezone.utc).isoformat()
+    issued_str = payload.issued_date or datetime.now(timezone.utc).strftime("%b %d, %Y")
+    status_val = payload.status if payload.status in ("verified", "revoked") else "verified"
+
+    existing = await db.certificates.find_one({"cert_id": cert_id})
+    doc = {
+        "id": existing.get("id") if existing else str(uuid.uuid4()),
+        "cert_id": cert_id,
+        "intern_name": payload.intern_name.strip(),
+        "intern_email": payload.intern_email.strip() if payload.intern_email else None,
+        "position": payload.position.strip(),
+        "department": (payload.department or "Engineering").strip(),
+        "start_date": payload.start_date.strip(),
+        "end_date": payload.end_date.strip(),
+        "duration": payload.duration.strip(),
+        "issued_date": issued_str,
+        "signatory_name": (payload.signatory_name or "Pranjal Rai").strip(),
+        "signatory_title": (payload.signatory_title or "CEO & Co-founder, Studio Form").strip(),
+        "skills": [s.strip() for s in payload.skills if s and s.strip()],
+        "remarks": payload.remarks.strip() if payload.remarks else None,
+        "status": status_val,
+        "created_at": existing.get("created_at") if existing else now_iso,
+        "updated_at": now_iso,
+    }
+
+    await db.certificates.update_one({"cert_id": cert_id}, {"$set": doc}, upsert=True)
+    return {"ok": True, "cert_id": cert_id, "certificate": doc}
+
+
+@api_router.put("/certificates/{cert_id}")
+async def update_certificate(cert_id: str, payload: CertificateUpdate):
+    _verify_admin_password(payload.password)
+    if db is None:
+        raise HTTPException(status_code=503, detail="Database unavailable")
+
+    norm_id = _normalize_cert_id(cert_id)
+    existing = await db.certificates.find_one({"cert_id": norm_id})
+    if not existing:
+        raise HTTPException(status_code=404, detail="Certificate not found")
+
+    updates = {"updated_at": datetime.now(timezone.utc).isoformat()}
+    for field in [
+        "intern_name", "intern_email", "position", "department",
+        "start_date", "end_date", "duration", "issued_date",
+        "signatory_name", "signatory_title", "remarks", "status"
+    ]:
+        val = getattr(payload, field)
+        if val is not None:
+            if field == "status" and val not in ("verified", "revoked"):
+                raise HTTPException(status_code=400, detail="Status must be 'verified' or 'revoked'")
+            updates[field] = val.strip() if isinstance(val, str) else val
+
+    if payload.skills is not None:
+        updates["skills"] = [s.strip() for s in payload.skills if s and s.strip()]
+
+    await db.certificates.update_one({"cert_id": norm_id}, {"$set": updates})
+    updated = await db.certificates.find_one({"cert_id": norm_id})
+    updated.pop("_id", None)
+    return {"ok": True, "cert_id": norm_id, "certificate": updated}
+
+
+@api_router.delete("/certificates/{cert_id}")
+async def delete_certificate(cert_id: str, password: str = "admin@1234"):
+    _verify_admin_password(password)
+    if db is None:
+        raise HTTPException(status_code=503, detail="Database unavailable")
+
+    norm_id = _normalize_cert_id(cert_id)
+    res = await db.certificates.delete_one({"cert_id": norm_id})
+    return {"ok": True, "deleted_count": res.deleted_count}
+
+
 app.include_router(api_router, prefix="/api")
 app.include_router(api_router)
 

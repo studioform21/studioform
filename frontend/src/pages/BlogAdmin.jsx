@@ -347,6 +347,12 @@ export default function BlogAdmin() {
                         >
                             [02] SEO & AI Search Visibility
                         </button>
+                        <Link
+                            to="/certificate-admin"
+                            className="pb-3 font-semibold text-white/60 hover:text-brand-orange transition"
+                        >
+                            [03] Intern Certificates →
+                        </Link>
                     </div>
                 )}
 

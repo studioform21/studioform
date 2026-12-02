@@ -20,5 +20,7 @@ User-agent: *
 Allow: /
 Disallow: /admin
 Disallow: /blog-admin
+Disallow: /certificate-admin
+Disallow: /admin/certificates
 
 Sitemap: https://studioform.app/sitemap.xml

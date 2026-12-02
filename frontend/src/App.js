@@ -33,6 +33,8 @@ const Changelog = lazy(() => import("@/pages/Changelog"));
 const NotFound = lazy(() => import("@/pages/NotFound"));
 const EmailDashboard = lazy(() => import("@/pages/EmailDashboard"));
 const TwilioAlternatives = lazy(() => import("@/pages/TwilioAlternatives"));
+const CertificateVerify = lazy(() => import("@/pages/CertificateVerify"));
+const CertificateAdmin = lazy(() => import("@/pages/CertificateAdmin"));
 
 function App() {
     const isEmailHost = typeof window !== "undefined" && window.location.hostname === "email.studioform.app";
@@ -88,6 +90,10 @@ function App() {
                             <Route path="/ai-news/:slug" element={<BlogPost />} />
                             <Route path="/blog-admin" element={<BlogAdmin />} />
                             <Route path="/admin" element={<BlogAdmin />} />
+                            <Route path="/certificate-admin" element={<CertificateAdmin />} />
+                            <Route path="/admin/certificates" element={<CertificateAdmin />} />
+                            <Route path="/verify" element={<CertificateVerify />} />
+                            <Route path="/verify/:certId" element={<CertificateVerify />} />
                             <Route path="/docs" element={<Docs />} />
                             <Route path="/changelog" element={<Changelog />} />
                             

@@ -31,6 +31,7 @@ const COLS = [
         title: "Company", links: [
             ["About", "/about"],
             ["Team", "/team"],
+            ["Verify Certificate", "/verify"],
             ["Contact", "/contact"],
             ["Changelog", "/changelog"],
             ["Privacy", "/privacy"],
