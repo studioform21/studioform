@@ -20,6 +20,7 @@ const STATIC_ROUTES = [
     "accessibility",
     "changelog",
     "twilio-alternatives",
+    "galla",
     "blog-admin",
     "admin",
     "blog",

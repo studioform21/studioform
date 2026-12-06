@@ -52,7 +52,7 @@ routes.forEach(({ url, routePath }) => {
 
     // OG Image test
     const ogImageMatch = /<meta\s+property="og:image"\s+content="(.*?)"\s*\/?>/i.exec(html);
-    const ogOk = ogImageMatch && ogImageMatch[1] === "https://studioform.app/og-image.png";
+    const ogOk = ogImageMatch && /^https:\/\/studioform\.app\/.+\.(png|jpg|jpeg|webp)$/i.test(ogImageMatch[1]);
 
     // Article word count test
     const articleMatch = /<article>([\s\S]*?)<\/article>/i.exec(html);

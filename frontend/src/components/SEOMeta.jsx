@@ -3,11 +3,15 @@ import { useLocation } from "react-router-dom";
 
 export default function SEOMeta({
     title,
+    exactTitle = false,
     description,
     keywords = "agentic AI, voice agents, domain LLM, RAG chatbots, AI automation, Studio Form",
     ogTitle,
     ogDescription,
     ogImage = "/logo_dark.png",
+    ogImageWidth,
+    ogImageHeight,
+    ogImageAlt,
     ogType = "website",
     canonicalUrl,
     structuredData,
@@ -18,7 +22,9 @@ export default function SEOMeta({
     const currentUrl = `${siteUrl}${location.pathname}`;
     const canonical = canonicalUrl || currentUrl;
 
-    const metaTitle = title ? (title.includes("Studio Form") ? title : `${title} | Studio Form`) : "Studio Form | Custom Enterprise AI & Voice Agent Company";
+    const metaTitle = exactTitle && title
+        ? title
+        : (title ? (title.includes("Studio Form") ? title : `${title} | Studio Form`) : "Studio Form | Custom Enterprise AI & Voice Agent Company");
     const metaDesc = description || "Studio Form builds autonomous AI voice agents, domain LLMs, and custom automation workflows for enterprise scale.";
 
     useEffect(() => {
@@ -66,12 +72,16 @@ export default function SEOMeta({
         // Handle absolute image URL for og:image
         const finalImage = ogImage.startsWith("http") ? ogImage : `${siteUrl}${ogImage}`;
         setMetaTag("property", "og:image", finalImage);
+        if (ogImageWidth) setMetaTag("property", "og:image:width", ogImageWidth);
+        if (ogImageHeight) setMetaTag("property", "og:image:height", ogImageHeight);
+        if (ogImageAlt) setMetaTag("property", "og:image:alt", ogImageAlt);
 
         // 5. Set Twitter Card tags
         setMetaTag("name", "twitter:card", "summary_large_image");
         setMetaTag("name", "twitter:title", ogTitle || metaTitle);
         setMetaTag("name", "twitter:description", ogDescription || metaDesc);
         setMetaTag("name", "twitter:image", finalImage);
+        if (ogImageAlt) setMetaTag("name", "twitter:image:alt", ogImageAlt);
 
         // 6. Dynamic Script injection helper
         const injectJsonLd = (id, data) => {
@@ -143,8 +153,12 @@ export default function SEOMeta({
                 const el = document.getElementById(id);
                 if (el) el.remove();
             });
+            ["og:image:width", "og:image:height", "og:image:alt"].forEach(prop => {
+                document.querySelector(`meta[property="${prop}"]`)?.remove();
+            });
+            document.querySelector('meta[name="twitter:image:alt"]')?.remove();
         };
-    }, [metaTitle, metaDesc, keywords, ogTitle, ogDescription, ogImage, ogType, canonical, structuredData, location.pathname, faqs]);
+    }, [metaTitle, metaDesc, keywords, ogTitle, ogDescription, ogImage, ogImageWidth, ogImageHeight, ogImageAlt, ogType, canonical, structuredData, location.pathname, faqs]);
 
     return null;
 }

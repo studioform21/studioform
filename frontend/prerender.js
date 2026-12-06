@@ -952,6 +952,41 @@ const SEO_CONFIG = {
             "name": "Engine Changelog — Studio Form"
         }
     },
+    "/galla": {
+        title: "Galla: Offline GST Billing App for Indian Shops",
+        description: "Scan, bill, collect UPI and track Udhaar, even without internet. Your books stay on your own phone.",
+        ogImage: "https://studioform.app/galla/galla-logo.png",
+        ogImageWidth: "2240",
+        ogImageHeight: "1024",
+        ogImageAlt: "Galla",
+        h1: "Offline GST billing for every dukaan",
+        article: `
+            <h2>Galla by Studio Form, Indore</h2>
+            <p>Scan, bill, collect UPI and track Udhaar, even without internet. Your books stay on your own phone.</p>
+            <h2>Built for the shop counter</h2>
+            <ul>
+                <li>Works fully offline: Bill without internet. Your data stays on your phone.</li>
+                <li>Barcode scanning: Scan packets with your phone camera: EAN, UPC, Code 128 and QR.</li>
+                <li>Udhaar ledger: Track credit and repayments for each customer.</li>
+                <li>Split payments + UPI QR: Take cash and UPI in one bill, with a QR for the exact remaining balance.</li>
+                <li>GST invoices: Create local and interstate GST invoices or a Bill of Supply as A4 or 80mm PDFs.</li>
+                <li>WhatsApp sharing: Send the invoice PDF straight to the customer.</li>
+            </ul>
+            <p>Also includes label printing, returns, daily sales and profit reports, and Google Drive backup.</p>
+        `,
+        schema: {
+            "@context": "https://schema.org",
+            "@type": "SoftwareApplication",
+            "name": "Galla",
+            "operatingSystem": "Android",
+            "description": "Scan, bill, collect UPI and track Udhaar, even without internet. Your books stay on your own phone.",
+            "url": "https://studioform.app/galla",
+            "creator": {
+                "@type": "Organization",
+                "name": "Studio Form"
+            }
+        }
+    },
     "/team": {
         title: "Our Team | Enterprise AI & Voice Builders — Studio Form",
         description: "Meet the team of builders, engineers, and researchers at Studio Form behind enterprise multilingual voice agent and domain LLM platforms.",
@@ -1340,17 +1375,27 @@ function main() {
             prerendered = prerendered.replace('</head>', `  ${canonicalTag}\n</head>`);
         }
 
-        // 4. Inject/Replace Open Graph Meta Tags
+        // 4. Inject/Replace Open Graph & Twitter Meta Tags
+        const ogImage = config.ogImage || `${SITE_URL}/og-image.png`;
         const ogTags = [
             `<meta property="og:title" content="${config.title}" />`,
             `<meta property="og:description" content="${config.description}" />`,
-            `<meta property="og:image" content="${SITE_URL}/og-image.png" />`,
+            `<meta property="og:image" content="${ogImage}" />`,
+            ...(config.ogImageWidth ? [`<meta property="og:image:width" content="${config.ogImageWidth}" />`] : []),
+            ...(config.ogImageHeight ? [`<meta property="og:image:height" content="${config.ogImageHeight}" />`] : []),
+            ...(config.ogImageAlt ? [`<meta property="og:image:alt" content="${config.ogImageAlt}" />`] : []),
             `<meta property="og:url" content="${fullUrl}" />`,
-            `<meta property="og:type" content="website" />`
+            `<meta property="og:type" content="website" />`,
+            `<meta name="twitter:card" content="summary_large_image" />`,
+            `<meta name="twitter:title" content="${config.title}" />`,
+            `<meta name="twitter:description" content="${config.description}" />`,
+            `<meta name="twitter:image" content="${ogImage}" />`,
+            ...(config.ogImageAlt ? [`<meta name="twitter:image:alt" content="${config.ogImageAlt}" />`] : [])
         ].join('\n    ');
 
-        // Remove existing og: tags if present to prevent duplication
+        // Remove existing og: and twitter: tags if present to prevent duplication
         prerendered = prerendered.replace(/<meta\s+property="og:.*?"\s+content=".*?"\s*\/?>\n?/gi, '');
+        prerendered = prerendered.replace(/<meta\s+name="twitter:.*?"\s+content=".*?"\s*\/?>\n?/gi, '');
         prerendered = prerendered.replace('</head>', `    ${ogTags}\n</head>`);
         
         // 5. Replace JSON-LD Schema
