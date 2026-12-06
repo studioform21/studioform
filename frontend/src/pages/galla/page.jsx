@@ -7,7 +7,7 @@ import s from "./page.module.css";
 // LAUNCH CONFIG: edit all copy, links and media here. Public assets use root-relative URLs.
 const g = {
   name: "Galla", maker: "Studio Form, Indore", footer: "Galla by Studio Form",
-  footerSub: "Built by Studio Form in Indore, India",
+  footerSub: "Offline GST billing app · Built in Indore, India",
   title: "Galla: Offline GST Billing App for Indian Shops",
   description: "Scan, bill, collect UPI and track Udhaar, even without internet. Your books stay on your own phone.",
   headline: "Offline GST billing for every dukaan",
@@ -169,21 +169,23 @@ export default function GallaPage() {
       <div className={s.footerBrand}>
         <div className={s.footerMarks}>
           <a className={s.brand} href="#top">
-            <img className={s.logoIcon} src={g.logo} alt="" width={34} height={34} />
+            <img className={s.logoIcon} src={g.logo} alt="" width={36} height={36} />
             <span>{g.name}</span>
           </a>
           <span className={s.byTag}>by</span>
           <Link className={s.studioLink} to="/" aria-label="Studio Form">
-            <img className={s.studioLogo} src={g.studioLogo} alt="Studio Form" width={120} height={36} loading="lazy" />
+            <img className={s.studioLogo} src={g.studioLogo} alt="Studio Form" width={62} height={62} loading="lazy" />
           </Link>
         </div>
-        <p className={s.footerNote}><strong>{g.footer}</strong> — {g.footerSub}</p>
+        <p className={s.footerNote}>{g.footerSub}</p>
       </div>
       <div className={s.footerContact}>
         <a href={`mailto:${g.email}`}>{g.email}</a>
+        <span className={s.dot} aria-hidden="true">·</span>
         <a href={`tel:${g.phone.replace(/\s+/g, "")}`}>{g.phone}</a>
-        <Link to={g.contactRoute}>Contact Studio Form</Link>
-        {configured(g.hunt) && <a href={g.hunt}>{g.huntLabel}</a>}
+        <span className={s.dot} aria-hidden="true">·</span>
+        <Link className={s.footerAction} to={g.contactRoute}>Contact Studio Form →</Link>
+        {configured(g.hunt) && <><span className={s.dot} aria-hidden="true">·</span><a href={g.hunt}>{g.huntLabel}</a></>}
       </div>
     </footer>
   </div>;
